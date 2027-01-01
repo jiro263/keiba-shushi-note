@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14251f">
+<meta name="description" content="馬券の購入金額と払い戻しを記録し、券種別・月別の回収率を分析できる競馬収支ノート。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="競馬収支ノート">
+<meta property="og:description" content="馬券の収支を記録・分析。スマホで使える無料の競馬収支管理ツール。">
+<meta property="og:image" content="https://jiro263.github.io/keiba-shushi-note/og-image.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>競馬収支ノート｜スマホ版</title>
+<style>
+:root{--bg:#f3f5f2;--panel:#fff;--ink:#1d2924;--muted:#6c7a72;--line:#e3e9e4;--green:#176b4b;--green2:#e8f4ed;--red:#c44e4e;--red2:#fff0ef;--gold:#b8872d;--shadow:0 8px 26px rgba(24,48,36,.06);--radius:16px}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.55}
+.top{background:linear-gradient(120deg,#14251f,#1c4938);color:#fff;padding:25px max(20px,calc((100vw - 1320px)/2));}
+.top-inner{max-width:1320px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;border-radius:14px;background:#ffffff18;display:grid;place-items:center;font-size:25px}.brand h1{font-size:21px;margin:0;font-weight:750;letter-spacing:.02em}.brand p{margin:3px 0 0;color:#c5d8ce;font-size:12px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.file-label{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover,.file-label:hover{transform:translateY(-1px);filter:brightness(.98)}button:focus-visible,.file-label:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #91c9ac;outline-offset:2px}.btn-light{background:#ffffff18;color:#fff;border:1px solid #ffffff30}.btn-primary{background:var(--green);color:#fff}.btn-soft{background:var(--green2);color:var(--green)}.btn-danger{background:var(--red2);color:var(--red)}.btn-line{background:#06c755;color:#fff}.btn-plain{background:#f0f3f1;color:#46534c}.btn-small{padding:6px 9px;font-size:12px;border-radius:8px}
+main{max-width:1320px;margin:24px auto 60px;padding:0 20px}.notice{background:#edf5ef;border:1px solid #d6e8db;color:#3f6250;border-radius:12px;padding:10px 14px;margin-bottom:18px;font-size:12px}.grid{display:grid;grid-template-columns:370px minmax(0,1fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.panel-head{padding:17px 19px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:15px;margin:0;font-weight:750}.sub{font-size:11px;color:var(--muted);margin-top:3px}.form-body{padding:16px 19px 19px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700;color:#526158}.field input,.field select,.field textarea,.filter input,.filter select{width:100%;border:1px solid #dce4de;border-radius:9px;background:#fff;color:var(--ink);padding:10px 11px;font:inherit;min-width:0}.field textarea{min-height:64px;resize:vertical}.field input::placeholder,.field textarea::placeholder{color:#a4afa8}.hint{font-size:10px;color:var(--muted)}.form-actions{display:flex;gap:8px;margin-top:16px}.form-actions button{flex:1}.edit-tag{font-size:10px;color:var(--gold);font-weight:750;display:none}.edit-tag.show{display:inline}
+.right{display:flex;flex-direction:column;gap:18px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{padding:15px 16px;min-width:0}.kpi-label{font-size:11px;color:var(--muted);font-weight:650}.kpi-value{font-size:23px;letter-spacing:-.03em;font-weight:800;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.kpi-foot{font-size:10px;color:var(--muted);margin-top:3px}.positive{color:var(--green)!important}.negative{color:var(--red)!important}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.stat-panel{padding-bottom:15px;min-width:0}.stat-content{padding:14px 19px 0}.chart{display:flex;flex-direction:column;gap:11px}.bar-row{display:grid;grid-template-columns:74px 1fr 55px;align-items:center;gap:9px;font-size:11px}.bar-label{color:#59665f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar-track{height:10px;background:#edf1ee;border-radius:99px;overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:var(--green)}.bar-fill.loss{background:#d77b74}.bar-value{text-align:right;font-variant-numeric:tabular-nums;color:#526158}.chart-empty{font-size:12px;color:var(--muted);padding:12px 0}.table-wrap{overflow:auto}.stats-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}.stats-table th,.stats-table td{padding:8px 7px;border-bottom:1px solid #edf0ed;text-align:right;font-variant-numeric:tabular-nums}.stats-table th:first-child,.stats-table td:first-child{text-align:left}.stats-table th{color:#718078;font-weight:650}.stats-table tr:last-child td{border-bottom:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px 12px;align-items:center}.filter{min-width:130px;flex:1}.filter.search{flex:2;min-width:180px}.filter select,.filter input{padding:8px 10px;font-size:12px}.record-count{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}.records-table{width:100%;border-collapse:collapse;min-width:820px}.records-table th{position:sticky;top:0;background:#f7f9f7;color:#6a786f;font-size:11px;font-weight:700;text-align:left;padding:11px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}.records-table td{padding:11px 12px;border-bottom:1px solid #edf0ed;vertical-align:middle;font-size:12px}.records-table tr:last-child td{border-bottom:0}.records-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.race-main{font-weight:700}.race-sub{font-size:10px;color:var(--muted);margin-top:2px}.type-pill{display:inline-block;background:#eff4f0;color:#476353;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700}.actions{display:flex;gap:5px}.empty{text-align:center;padding:38px 15px;color:#839087;font-size:12px}.empty strong{display:block;color:#526158;font-size:14px;margin-bottom:5px}.table-note{font-size:10px;color:var(--muted);padding:9px 18px 14px}.footer{color:#8a968e;text-align:center;font-size:10px;margin-top:18px}
+
+.special-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#526158;font-weight:650;margin-top:5px;cursor:pointer}
+.special-toggle input{width:18px;height:18px;accent-color:var(--green)}
+.mobile-cards{display:none;flex-direction:column;gap:10px;padding:10px}
+.record-card{border:1px solid var(--line);border-radius:13px;background:#fff;padding:13px;display:flex;flex-direction:column;gap:8px}
+.record-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.record-card-date{font-size:12px;color:var(--muted);font-weight:700}
+.record-card-race{font-weight:800;font-size:14px;line-height:1.35}
+.record-card-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.record-card-amounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f7f9f7;padding:9px 10px;border-radius:10px}
+.record-card-amounts span{display:block;font-size:10px;color:var(--muted)}
+.record-card-amounts strong{font-size:15px;font-variant-numeric:tabular-nums}
+.record-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.record-card-memo{font-size:11px;color:#637168;overflow-wrap:anywhere}
+.mobile-nav{display:none}
+.storage-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;font-size:10px;color:#456452}.storage-meta strong{font-weight:750}.storage-warning{display:block;margin-top:5px;font-size:10px;color:#7a6650}
+.backup-reminder{margin-top:7px;padding:8px 10px;border-radius:9px;background:#fff8e9;border:1px solid #f0dfb7;color:#795b1c;font-size:11px;font-weight:650}.backup-reminder.ok{background:#edf5ef;border-color:#d6e8db;color:#3f6250}
+
+@media(max-width:1050px){.grid{grid-template-columns:330px minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  body{font-size:15px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .top{position:sticky;top:0;z-index:30;padding:10px 12px;box-shadow:0 3px 14px rgba(12,30,20,.12)}
+  .top-inner{align-items:stretch;flex-direction:column;gap:8px}
+  .brand{gap:9px;min-width:0;align-items:center}.logo{width:38px;height:38px;border-radius:12px;font-size:21px;flex:0 0 auto}
+  .brand h1{font-size:17px;white-space:nowrap}.brand p{font-size:10px;line-height:1.2;margin-top:2px}
+  .top-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;justify-content:stretch}
+  .top-actions button,.top-actions .file-label{width:100%;min-width:0;padding:8px 4px;font-size:clamp(9px,2.8vw,11px);border-radius:9px;white-space:nowrap}
+  main{padding:0 10px;margin:10px auto 20px}
+  .notice{padding:9px 10px;font-size:10px;margin-bottom:10px}
+  .grid{display:block}
+  .panel{border-radius:14px}
+  .panel-head{padding:14px 14px 0}
+  .panel-head h2{font-size:15px}
+  .form-body{padding:14px}
+  .form-grid{grid-template-columns:1fr;gap:12px}
+  .field label{font-size:12px}
+  .field input,.field select,.field textarea{font-size:16px;min-height:47px;padding:11px 12px;border-radius:11px}
+  .field textarea{min-height:78px}
+  .special-toggle input{min-height:18px}
+  .form-actions{flex-direction:column;gap:8px}
+  .form-actions button{min-height:48px;width:100%;font-size:15px}
+  .right{gap:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:12px;min-height:94px}
+  .kpi-label{font-size:10px}.kpi-value{font-size:19px;margin-top:4px}.kpi-foot{font-size:9px;line-height:1.35}
+  .stats-grid{grid-template-columns:1fr;gap:12px}
+  .stat-panel{padding-bottom:12px}
+  .stat-content{padding:11px 13px 0}
+  .bar-row{grid-template-columns:66px minmax(40px,1fr) 62px;gap:7px;font-size:10px}
+  .bar-value{font-size:10px}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+  .filter,.filter.search{min-width:0;width:100%}
+  .filter.search{grid-column:1/-1;order:0}
+  .filter input,.filter select{font-size:14px;min-height:43px;padding:9px 10px}
+  .record-count{margin:0;align-self:center}
+  #clearFilters{min-height:39px}
+  .records-table{display:none}
+  .mobile-cards{display:flex}
+  .record-card .actions button{min-height:36px}
+  .table-note{padding:8px 13px 13px;font-size:10px}
+  .empty{padding:27px 12px}
+  .footer{font-size:9px;margin:14px 0 5px}
+  .mobile-nav{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #dfe7e1;box-shadow:0 -5px 18px rgba(20,40,28,.08);backdrop-filter:blur(12px)}
+  .mobile-nav-btn{background:transparent;color:#7a887f;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;border-radius:10px;padding:5px 4px;min-height:48px}
+  .mobile-nav-btn span{font-size:18px;line-height:1}.mobile-nav-btn small{font-size:10px;font-weight:700}
+  .mobile-nav-btn.active{color:var(--green);background:var(--green2)}
+  body[data-mobile-view="entry"] #statsPanel,body[data-mobile-view="entry"] #historyPanel{display:none}
+  body[data-mobile-view="stats"] #entryPanel,body[data-mobile-view="stats"] #historyPanel{display:none}
+  body[data-mobile-view="history"] #entryPanel,body[data-mobile-view="history"] #statsPanel{display:none}
+  body[data-mobile-view="stats"] .notice,body[data-mobile-view="history"] .notice{display:none}
+}
+@media(max-width:390px){
+  .brand p{display:none}
+  .kpi-value{font-size:17px}
+}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brand"><div class="logo">🏇</div><div><h1>競馬収支ノート</h1><p>馬券の記録と回収率を、シンプルに管理。</p></div></div><div class="top-actions"><button class="btn-light" id="exportCsv">↓ CSV出力</button><button class="btn-light" id="exportJson">◈ バックアップ保存</button><label class="file-label btn-light" for="importJson">↑ 復元</label><input id="importJson" type="file" accept=".json,application/json" hidden><button class="btn-line" id="shareLine" type="button">LINEで共有</button></div></div></header>
+<main>
+<div class="notice" id="storageNotice">🔒 記録はスマホ内に自動保存され、外部サーバーには送信されません。追加・編集・削除のたびに保存します。<div class="storage-meta"><span id="storageStatus"><strong>保存先を確認中…</strong></span><span id="storageLastSaved">最終保存：確認中</span><span id="storageDurable">永続化：確認中</span></div><div id="backupReminder" class="backup-reminder">週1回のJSONバックアップ：確認中</div><small class="storage-warning">※ ブラウザのデータ消去・プライベートモード・端末故障などによる消失を完全には防げません。大切な記録を守るため、定期的に「バックアップ」をスマホのファイル／クラウドにも保存してください。</small></div>
+<div class="grid">
+<section class="panel" id="entryPanel"><div class="panel-head"><div><h2 id="formTitle">収支を記録</h2><div class="sub">1件につき、同じレース・同じ券種の購入分をまとめて入力</div></div><span class="edit-tag" id="editTag">編集中</span></div>
+<form class="form-body" id="recordForm"><div class="form-grid">
+<div class="field full"><label for="date">JRA開催日 *</label><select id="date" required><option value="">開催日を選択してください</option></select><label class="special-toggle" for="customDateToggle"><input type="checkbox" id="customDateToggle"> 特例：日付を自由入力する</label><input type="date" id="customDate" hidden><span class="hint" id="dateHint">今日以降で最も近いJRA開催日を初期選択します。過去年度や変更開催日は特例入力を利用してください。</span></div>
+<div class="field"><label for="venue">競馬場 *</label><select id="venue" required><option value="">先に開催日を選択してください</option></select><span class="hint" id="venueHint">開催日を選ぶと、その日に開催される競馬場だけが表示されます。</span></div>
+<div class="field"><label for="raceNo">レース番号</label><select id="raceNo"><option value="">未選択</option><option>1R</option><option>2R</option><option>3R</option><option>4R</option><option>5R</option><option>6R</option><option>7R</option><option>8R</option><option>9R</option><option>10R</option><option>11R</option><option>12R</option></select></div>
+<div class="field"><label for="raceName">レース名</label><input id="raceName" placeholder="例：有馬記念"></div>
+<div class="field full"><label for="betType">券種 *</label><select id="betType" required><option value="">選択してください</option><option>単勝</option><option>複勝</option><option>枠連</option><option>馬連</option><option>ワイド</option><option>馬単</option><option>三連複</option><option>三連単</option><option>WIN5</option><option>その他</option></select></div>
+<div class="field"><label for="stake">賭け金（円） *</label><input type="number" id="stake" min="1" step="1" inputmode="numeric" placeholder="例：1,000" required></div>
+<div class="field"><label for="payout">払い戻し（円） *</label><input type="number" id="payout" min="0" step="1" inputmode="numeric" value="0" required><span class="hint">外れた場合は 0 円</span></div>
+<div class="field full"><label for="ticket">買い目・メモ</label><textarea id="ticket" placeholder="例：7-3, 7-10／本命から流し"></textarea></div>
+</div><div class="form-actions"><button type="submit" class="btn-primary" id="saveBtn">＋ 記録を追加</button><button type="button" class="btn-plain" id="cancelEdit" hidden>編集をやめる</button></div></form></section>
+<div class="right" id="statsPanel">
+<section class="kpis">
+<div class="panel kpi"><div class="kpi-label">総賭け金</div><div class="kpi-value" id="totalStake">¥0</div><div class="kpi-foot" id="betCount">0件の記録</div></div>
+<div class="panel kpi"><div class="kpi-label">総払い戻し</div><div class="kpi-value" id="totalPayout">¥0</div><div class="kpi-foot">受け取った金額の合計</div></div>
+<div class="panel kpi"><div class="kpi-label">収支</div><div class="kpi-value" id="netProfit">¥0</div><div class="kpi-foot">払い戻し − 賭け金</div></div>
+<div class="panel kpi"><div class="kpi-label">回収率</div><div class="kpi-value" id="roi">—</div><div class="kpi-foot" id="hitRate">的中率 —</div></div>
+</section>
+<section class="stats-grid">
+<div class="panel stat-panel"><div class="panel-head"><div><h2>月別収支</h2><div class="sub">表示中の記録を月ごとに集計</div></div></div><div class="stat-content"><div class="chart" id="monthlyChart"></div></div></div>
+<div class="panel stat-panel"><div class="panel-head"><div><h2>券種別回収率</h2><div class="sub">賭け金に対する払い戻しの割合</div></div></div><div class="stat-content"><div class="chart" id="typeChart"></div></div></div>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>券種別成績</h2><div class="sub">券種ごとの購入回数・収支・回収率</div></div></div><div class="stat-content table-wrap"><table class="stats-table"><thead><tr><th>券種</th><th>件数</th><th>賭け金</th><th>払い戻し</th><th>収支</th><th>回収率</th><th>的中</th></tr></thead><tbody id="typeStats"></tbody></table></div></section>
+<section class="panel"><div class="panel-head"><div><h2>競馬場別成績</h2><div class="sub">競馬場ごとの収支を比較</div></div></div><div class="stat-content table-wrap"><table class="stats-table"><thead><tr><th>競馬場</th><th>件数</th><th>賭け金</th><th>払い戻し</th><th>収支</th><th>回収率</th></tr></thead><tbody id="venueStats"></tbody></table></div></section>
+</div></div>
+<section class="panel" id="historyPanel" style="margin-top:18px"><div class="panel-head"><div><h2>記録一覧</h2><div class="sub">入力済みの記録を検索・編集・削除できます</div></div></div>
+<div class="filters"><div class="filter search"><input id="search" placeholder="レース名・買い目・メモを検索"></div><div class="filter"><select id="filterType"><option value="">すべての券種</option><option>単勝</option><option>複勝</option><option>枠連</option><option>馬連</option><option>ワイド</option><option>馬単</option><option>三連複</option><option>三連単</option><option>WIN5</option><option>その他</option></select></div><div class="filter"><select id="filterVenue"><option value="">すべての競馬場</option><option>札幌</option><option>函館</option><option>福島</option><option>新潟</option><option>東京</option><option>中山</option><option>中京</option><option>京都</option><option>阪神</option><option>小倉</option><option>地方競馬</option><option>海外</option><option>その他</option></select></div><div class="filter"><input type="month" id="filterMonth" aria-label="年月で絞り込み"></div><button id="clearFilters" class="btn-plain btn-small">条件解除</button><span class="record-count" id="recordCount">0件</span></div>
+<div class="table-wrap"><table class="records-table"><thead><tr><th>日付</th><th>レース</th><th>券種</th><th class="num">賭け金</th><th class="num">払い戻し</th><th class="num">収支</th><th>買い目・メモ</th><th>操作</th></tr></thead><tbody id="recordsBody"></tbody></table><div class="mobile-cards" id="recordCards"></div><div class="empty" id="emptyState"><strong>まだ記録がありません</strong>「記録」タブから最初の馬券収支を登録しましょう。</div></div><div class="table-note">※ 的中率は「払い戻しが 1 円以上あった記録 ÷ 記録件数」で計算します。複数の買い目をまとめて1件にした場合は、その1件を単位として集計します。</div></section>
+<div class="footer">競馬収支ノート · 記録は各自のスマホ内に保存 · JSONバックアップ対応</div>
+<nav class="mobile-nav" aria-label="メインメニュー">
+<button type="button" class="mobile-nav-btn active" data-view="entry"><span>＋</span><small>記録</small></button>
+<button type="button" class="mobile-nav-btn" data-view="stats"><span>▥</span><small>集計</small></button>
+<button type="button" class="mobile-nav-btn" data-view="history"><span>▤</span><small>履歴</small></button>
+</nav>
+</main>
+<script>
+(()=>{'use strict';
+// IMPORTANT: Keep these storage identifiers stable across app updates. Never clear/delete them.
+const STORAGE_KEY='keiba_shushi_note_v1';
+const DB_NAME='keiba_shushi_local_db';
+const DB_VERSION=1;
+const BACKUP_REMINDER_KEY='keiba_shushi_backup_exported_at_v1';
+const $=id=>document.getElementById(id);
+const yen=n=>'¥'+Math.round(Number(n)||0).toLocaleString('ja-JP');
+const num=n=>Math.round(Number(n)||0).toLocaleString('ja-JP');
+const pct=n=>Number.isFinite(n)?n.toFixed(1)+'%':'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let records=[];let editingId=null;let dbPromise=null;let lastSavedAt=null;let idbAvailable=false;let localAvailable=false;let durableStorage=null;
+function validRecord(r){return r&&typeof r==='object'&&typeof r.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&typeof r.venue==='string'&&typeof r.type==='string'&&Number.isFinite(Number(r.stake))&&Number(r.stake)>0&&Number.isFinite(Number(r.payout))&&Number(r.payout)>=0}
+function decodeSnapshot(raw,source){if(!raw)return null;try{const v=JSON.parse(raw);if(Array.isArray(v))return{records:v.filter(validRecord),updatedAt:0,source,legacy:true};if(v&&Array.isArray(v.records))return{records:v.records.filter(validRecord),updatedAt:Number(v.updatedAt)||Date.parse(v.exportedAt)||0,source,legacy:false};}catch(e){}return null}
+function localSnapshots(){const out=[];try{[STORAGE_KEY,STORAGE_KEY+'_backup1',STORAGE_KEY+'_backup2'].forEach((key,i)=>{const x=decodeSnapshot(localStorage.getItem(key),'localStorage'+(i?'-backup'+i:''));if(x)out.push(x)});localAvailable=true}catch(e){localAvailable=false}return out}
+function openDatabase(){if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB unavailable'));return}let req;try{req=indexedDB.open(DB_NAME,DB_VERSION)}catch(e){reject(e);return}req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('snapshots'))db.createObjectStore('snapshots',{keyPath:'key'})};req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();idbAvailable=true;resolve(db)};req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));req.onblocked=()=>reject(new Error('IndexedDB is blocked'))});return dbPromise}
+async function readIdbSnapshots(){try{const db=await openDatabase();return await new Promise((resolve,reject)=>{const tx=db.transaction('snapshots','readonly'),req=tx.objectStore('snapshots').getAll();req.onsuccess=()=>resolve((req.result||[]).filter(x=>Array.isArray(x.records)).map(x=>({records:x.records.filter(validRecord),updatedAt:Number(x.updatedAt)||0,source:'IndexedDB-'+x.key})));req.onerror=()=>reject(req.error)})}catch(e){idbAvailable=false;return[]}}
+function updateStorageStatus(message){if(message)$('storageStatus').textContent=message;else if(idbAvailable&&localAvailable)$('storageStatus').innerHTML='<strong>自動二重保存：IndexedDB＋ブラウザ内ミラー</strong>';else if(idbAvailable)$('storageStatus').innerHTML='<strong>自動保存：IndexedDB</strong>';else if(localAvailable)$('storageStatus').innerHTML='<strong>自動保存：端末内ブラウザ保存</strong>';else $('storageStatus').innerHTML='<strong>保存先を利用できません</strong>';$('storageLastSaved').textContent='最終保存：'+(lastSavedAt?new Date(lastSavedAt).toLocaleString('ja-JP'):'まだ保存されていません');$('storageDurable').textContent='永続化：'+(durableStorage===true?'ブラウザの保持許可あり':durableStorage===false?'保持許可なし':'未対応')}
+// Update policy: read existing stores first; do not reset on a new app version. Add migrations here if record schema changes.
+async function load(){const local=localSnapshots(),idb=await readIdbSnapshots(),all=[...local,...idb].sort((a,b)=>b.updatedAt-a.updatedAt);if(all.length){const best=all[0];records=best.records.slice();lastSavedAt=best.updatedAt||null;const mirroredLocal=local.some(x=>x.updatedAt===best.updatedAt),mirroredIdb=idb.some(x=>x.source==='IndexedDB-main'&&x.updatedAt===best.updatedAt);if(best.legacy||!mirroredLocal||!mirroredIdb)await persist(true)}else records=[];updateStorageStatus();}
+function saveLocal(snapshot){try{const old=localStorage.getItem(STORAGE_KEY),old1=localStorage.getItem(STORAGE_KEY+'_backup1');if(old){localStorage.setItem(STORAGE_KEY+'_backup2',old1||old);localStorage.setItem(STORAGE_KEY+'_backup1',old)}localStorage.setItem(STORAGE_KEY,JSON.stringify(snapshot));localAvailable=true;return true}catch(e){localAvailable=false;return false}}
+async function saveIdb(snapshot){try{const db=await openDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),get=store.get('main');get.onsuccess=()=>{const previous=get.result;if(previous&&Array.isArray(previous.records))store.put({...previous,key:'backup'});store.put({...snapshot,key:'main'})};get.onerror=()=>reject(get.error);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('IndexedDB save failed'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB save aborted'))});idbAvailable=true;return true}catch(e){idbAvailable=false;return false}}
+async function persist(silent=false){const stamp=Date.now(),snapshot={records:records.map(r=>({...r})),updatedAt:stamp,formatVersion:2};lastSavedAt=stamp;const localOk=saveLocal(snapshot);const idbOk=await saveIdb(snapshot);updateStorageStatus();if(!localOk&&!idbOk){lastSavedAt=null;updateStorageStatus('保存エラー：端末内に保存できません');if(!silent)alert('端末内に保存できませんでした。ブラウザの保存設定を確認し、記録を追加する前にJSONバックアップが残っていないか確認してください。');return false}if(!localOk||!idbOk){if(!silent)alert('二重保存のうち一方が利用できません。記録は利用可能な保存先には保存しましたが、バックアップを作成してください。')}return true}
+async function requestDurableStorage(){try{if(navigator.storage&&typeof navigator.storage.persisted==='function'){const existing=await navigator.storage.persisted();durableStorage=existing;if(!existing&&typeof navigator.storage.persist==='function'){durableStorage=await navigator.storage.persist()}}else durableStorage=null}catch(e){durableStorage=false}updateStorageStatus()}
+function readBackupExportAt(){try{return Number(localStorage.getItem(BACKUP_REMINDER_KEY))||0}catch(e){return 0}}
+function renderBackupReminder(){const el=$('backupReminder');if(!el)return;const last=readBackupExportAt();if(!last){el.classList.remove('ok');el.textContent='週1回のJSONバックアップ：まだ保存履歴がありません。「バックアップ保存」から保存してください。';return}const elapsed=Math.max(0,Math.floor((Date.now()-last)/86400000));const when=new Date(last).toLocaleDateString('ja-JP');if(elapsed>=7){el.classList.remove('ok');el.textContent=`前回のバックアップ（${when}）から${elapsed}日経過しています。週1回の保存をおすすめします。`}else{el.classList.add('ok');el.textContent=`JSONバックアップ保存操作：${when} ／ 次回の保存目安まで${7-elapsed}日`}}
+function markBackupExportStarted(){try{localStorage.setItem(BACKUP_REMINDER_KEY,String(Date.now()))}catch(e){}renderBackupReminder()}
+function filtered(){const q=$('search').value.trim().toLowerCase(),t=$('filterType').value,v=$('filterVenue').value,m=$('filterMonth').value;return records.filter(r=>(!t||r.type===t)&&(!v||r.venue===v)&&(!m||r.date.startsWith(m))&&(!q||[r.raceName,r.ticket,r.venue,r.type,r.raceNo].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')))}
+function sum(rows){const stake=rows.reduce((s,r)=>s+Number(r.stake),0),payout=rows.reduce((s,r)=>s+Number(r.payout),0),hits=rows.filter(r=>Number(r.payout)>0).length;return{count:rows.length,stake,payout,net:payout-stake,hits,roi:stake?payout/stake*100:NaN,hitRate:rows.length?hits/rows.length*100:NaN}}
+function setSigned(el,value){el.textContent=yen(value);el.classList.toggle('positive',value>0);el.classList.toggle('negative',value<0)}
+function groupBy(rows,key){const map=new Map();rows.forEach(r=>{const k=r[key]||'未分類';if(!map.has(k))map.set(k,[]);map.get(k).push(r)});return map}
+function render(){const rows=filtered(),s=sum(rows);$('totalStake').textContent=yen(s.stake);$('totalPayout').textContent=yen(s.payout);setSigned($('netProfit'),s.net);$('roi').textContent=pct(s.roi);$('roi').classList.toggle('positive',s.roi>=100);$('roi').classList.toggle('negative',s.roi<100&&Number.isFinite(s.roi));$('betCount').textContent=`${s.count}件の記録`;$('hitRate').textContent=`的中率 ${pct(s.hitRate)}（${s.hits}/${s.count}件）`;
+renderMonthly(rows);renderTypes(rows);renderTypeTable(rows);renderVenueTable(rows);renderRecords(rows)}
+function renderMonthly(rows){const g=groupBy(rows,r=>r.date.slice(0,7)),arr=[...g.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-8);const root=$('monthlyChart');if(!arr.length){root.innerHTML='<div class="chart-empty">データがありません</div>';return}const values=arr.map(([k,v])=>({k,net:sum(v).net})),max=Math.max(1,...values.map(x=>Math.abs(x.net)));root.innerHTML=values.map(x=>`<div class="bar-row"><span class="bar-label">${esc(x.k)}</span><div class="bar-track"><div class="bar-fill ${x.net<0?'loss':''}" style="width:${Math.max(2,Math.abs(x.net)/max*100)}%"></div></div><span class="bar-value ${x.net>0?'positive':x.net<0?'negative':''}">${x.net>0?'+':''}${num(x.net)}円</span></div>`).join('')}
+function renderTypes(rows){const g=groupBy(rows,'type'),arr=[...g.entries()].map(([k,v])=>({k,s:sum(v)})).sort((a,b)=>b.s.roi-a.s.roi);const root=$('typeChart');if(!arr.length){root.innerHTML='<div class="chart-empty">データがありません</div>';return}const max=Math.max(100,...arr.map(x=>Number.isFinite(x.s.roi)?x.s.roi:0));root.innerHTML=arr.map(x=>`<div class="bar-row"><span class="bar-label">${esc(x.k)}</span><div class="bar-track"><div class="bar-fill ${x.s.roi<100?'loss':''}" style="width:${Math.max(2,Math.min(100,x.s.roi/max*100))}%"></div></div><span class="bar-value">${pct(x.s.roi)}</span></div>`).join('')}
+function renderTypeTable(rows){const g=groupBy(rows,'type');const arr=[...g.entries()].map(([k,v])=>({k,s:sum(v)})).sort((a,b)=>b.s.stake-a.s.stake);$('typeStats').innerHTML=arr.length?arr.map(x=>`<tr><td>${esc(x.k)}</td><td>${x.s.count}</td><td>${yen(x.s.stake)}</td><td>${yen(x.s.payout)}</td><td class="${x.s.net>0?'positive':x.s.net<0?'negative':''}">${yen(x.s.net)}</td><td>${pct(x.s.roi)}</td><td>${x.s.hits}件</td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:#839087">データがありません</td></tr>'}
+function renderVenueTable(rows){const g=groupBy(rows,'venue');const arr=[...g.entries()].map(([k,v])=>({k,s:sum(v)})).sort((a,b)=>b.s.stake-a.s.stake);$('venueStats').innerHTML=arr.length?arr.map(x=>`<tr><td>${esc(x.k)}</td><td>${x.s.count}</td><td>${yen(x.s.stake)}</td><td>${yen(x.s.payout)}</td><td class="${x.s.net>0?'positive':x.s.net<0?'negative':''}">${yen(x.s.net)}</td><td>${pct(x.s.roi)}</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:#839087">データがありません</td></tr>'}
+function renderRecords(rows){$('recordCount').textContent=`${rows.length}件`;$('emptyState').style.display=rows.length?'none':'block';$('recordsBody').innerHTML=rows.map(r=>{const net=Number(r.payout)-Number(r.stake),race=[r.venue,r.raceNo].filter(Boolean).join(' '),memo=r.ticket||'';return `<tr><td>${esc(r.date)}</td><td><div class="race-main">${esc(race||'—')}</div><div class="race-sub">${esc(r.raceName||'レース名なし')}</div></td><td><span class="type-pill">${esc(r.type)}</span></td><td class="num">${yen(r.stake)}</td><td class="num">${yen(r.payout)}</td><td class="num ${net>0?'positive':net<0?'negative':''}">${net>0?'+':''}${yen(net)}</td><td style="max-width:230px;white-space:normal;color:#637168">${esc(memo)||'—'}</td><td><div class="actions"><button class="btn-soft btn-small" data-edit="${esc(r.id)}">編集</button><button class="btn-danger btn-small" data-delete="${esc(r.id)}">削除</button></div></td></tr>`}).join('');$('recordCards').innerHTML=rows.map(r=>{const net=Number(r.payout)-Number(r.stake),race=[r.venue,r.raceNo].filter(Boolean).join(' ');return `<article class="record-card"><div class="record-card-top"><span class="record-card-date">${esc(r.date)}</span><span class="type-pill">${esc(r.type)}</span></div><div><div class="record-card-race">${esc(race||'レース未設定')}</div><div class="record-card-sub">${esc(r.raceName||'レース名なし')}</div></div><div class="record-card-amounts"><div><span>賭け金</span><strong>${yen(r.stake)}</strong></div><div><span>払い戻し</span><strong>${yen(r.payout)}</strong></div></div><div class="record-card-bottom"><strong class="${net>0?'positive':net<0?'negative':''}">収支 ${net>0?'+':''}${yen(net)}</strong><div class="actions"><button class="btn-soft btn-small" data-edit="${esc(r.id)}">編集</button><button class="btn-danger btn-small" data-delete="${esc(r.id)}">削除</button></div></div>${r.ticket?`<div class="record-card-memo">${esc(r.ticket)}</div>`:''}</article>`}).join('')}
+// JRA official schedule data. The ranges below are racecourse-specific.
+// Keep these independent from storage identifiers and record data.
+const JRA_TRACKS=['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉'];
+const ALL_VENUE_CHOICES=[...JRA_TRACKS,'地方競馬','海外','その他'];
+const JRA_VENUE_SPANS={
+2026:{
+'札幌':[['2026-07-25','2026-09-06']],
+'函館':[['2026-06-13','2026-07-19']],
+'福島':[['2026-04-11','2026-04-26'],['2026-06-27','2026-07-19'],['2026-11-07','2026-11-23']],
+'新潟':[['2026-05-02','2026-05-24'],['2026-07-25','2026-08-30'],['2026-10-17','2026-10-25']],
+'中山':[['2026-01-04','2026-01-25'],['2026-02-28','2026-04-19'],['2026-09-05','2026-09-27'],['2026-12-05','2026-12-27']],
+'東京':[['2026-01-31','2026-02-22'],['2026-04-25','2026-06-21'],['2026-10-03','2026-11-29']],
+'中京':[['2026-03-14','2026-03-29'],['2026-07-25','2026-08-30'],['2026-12-05','2026-12-20']],
+'京都':[['2026-01-04','2026-02-15'],['2026-04-25','2026-05-31'],['2026-10-03','2026-11-29']],
+'阪神':[['2026-02-21','2026-04-19'],['2026-06-06','2026-06-21'],['2026-09-05','2026-09-27'],['2026-12-05','2026-12-27']],
+'小倉':[['2026-01-24','2026-03-01'],['2026-06-27','2026-07-19']]
+},
+2027:{
+'札幌':[['2027-07-03','2027-07-18'],['2027-08-14','2027-09-05']],
+'函館':[['2027-06-05','2027-06-27'],['2027-07-24','2027-08-08']],
+'福島':[['2027-04-10','2027-04-25'],['2027-06-26','2027-07-18'],['2027-11-06','2027-11-21']],
+'新潟':[['2027-05-01','2027-05-23'],['2027-07-24','2027-08-29'],['2027-10-16','2027-10-24']],
+'中山':[['2027-01-04','2027-01-24'],['2027-02-27','2027-04-18'],['2027-09-04','2027-09-26'],['2027-12-04','2027-12-28']],
+'東京':[['2027-01-30','2027-02-21'],['2027-04-24','2027-06-20'],['2027-10-02','2027-11-29']],
+'中京':[['2027-03-13','2027-03-28'],['2027-07-24','2027-08-29'],['2027-12-04','2027-12-19']],
+'京都':[['2027-01-04','2027-02-14'],['2027-05-01','2027-05-30'],['2027-10-02','2027-11-29']],
+'阪神':[['2027-02-20','2027-04-25'],['2027-06-05','2027-06-20'],['2027-09-04','2027-09-26'],['2027-12-04','2027-12-28']],
+'小倉':[['2027-01-23','2027-02-28'],['2027-06-26','2027-07-18']]
+}
+};
+// Non-weekend dates and split three-day weekends are recorded by actual venue.
+const JRA_SPECIAL_VENUES={
+'2026-01-05':['中山','京都'],
+'2026-01-12':['中山','京都'],
+'2026-09-21':['中山','阪神'],
+'2026-10-12':['東京','京都'],
+'2026-11-23':['東京','福島'],
+'2027-01-04':['中山','京都'],
+'2027-01-05':['中山','京都'],
+'2027-01-11':['中山','京都'],
+'2027-03-08':['中山','阪神'],
+'2027-03-20':['阪神','中京'],
+'2027-03-21':['中山','阪神'],
+'2027-03-22':['中山','中京'],
+'2027-09-20':['中山','阪神'],
+'2027-10-11':['東京','京都'],
+'2027-11-01':['東京','京都'],
+'2027-11-29':['東京','京都'],
+'2027-12-28':['中山','阪神']
+};
+const JRA_SPLIT_OVERRIDES={
+// The 2026 final three-day weekend alternates the participating venues by day.
+'2026-11-21':['京都','福島'],
+'2026-11-22':['東京','京都'],
+'2026-11-23':['東京','福島']
+};
+function dateInSpan(value,from,to){return value>=from&&value<=to}
+function buildVenueSchedule(){const map={};for(const [year,venues] of Object.entries(JRA_VENUE_SPANS)){for(const [venue,spans] of Object.entries(venues)){for(const [from,to] of spans){const d=new Date(from+'T12:00:00'),last=new Date(to+'T12:00:00');while(d<=last){const dow=d.getDay();if(dow===0||dow===6){const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');(map[key]||(map[key]=[])).push(venue)}d.setDate(d.getDate()+1)}}}}
+for(const [date,venues] of Object.entries(JRA_SPECIAL_VENUES)){map[date]=[...venues]}
+for(const [date,venues] of Object.entries(JRA_SPLIT_OVERRIDES)){map[date]=[...venues]}
+for(const date of Object.keys(map))map[date]=[...new Set(map[date])].sort((a,b)=>JRA_TRACKS.indexOf(a)-JRA_TRACKS.indexOf(b));return map}
+const JRA_VENUES_BY_DATE=buildVenueSchedule();
+const JRA_DATES=Object.keys(JRA_VENUES_BY_DATE).sort();
+function getJraVenuesForDate(value){return JRA_VENUES_BY_DATE[value]||[]}
+function updateVenueOptions(preferred='',allowLegacy=false){const select=$('venue');if(!select)return;const current=preferred||select.value;const custom=$('customDateToggle').checked;const date=custom?$('customDate').value:$('date').value;let allowed=custom?ALL_VENUE_CHOICES.slice():getJraVenuesForDate(date).slice();if(allowLegacy&&current&&!allowed.includes(current))allowed.push(current);select.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=allowed.length?'競馬場を選択してください':'先に有効な開催日を選択してください';select.appendChild(first);allowed.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=(allowLegacy&&name===current&&!getJraVenuesForDate(date).includes(name)&&!custom)?name+'（登録済み記録）':name;select.appendChild(option)});const next=allowed.includes(current)?current:(allowed[0]||'');select.value=next;$('venueHint').textContent=custom?'特例日付のため、JRA全10競馬場・地方競馬・海外・その他から選択できます。':allowed.length?'この開催日にJRAで開催される競馬場：'+allowed.join('・'):'この日付の開催場情報がありません。特例日付を利用するか、開催日を選び直してください。';}
+function formatJpDate(value){const d=new Date(value+'T12:00:00');return `${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`}
+function populateScheduleDates(){const select=$('date');select.innerHTML='<option value="">開催日を選択してください</option>';const datesAsc=JRA_DATES.slice().sort();const groups=new Map();datesAsc.forEach(value=>{const key=value.slice(0,7);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(value)});[...groups.entries()].forEach(([month,dates])=>{const group=document.createElement('optgroup');group.label=month.slice(0,4)+'年'+Number(month.slice(5,7))+'月';dates.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=formatJpDate(value)+'　'+getJraVenuesForDate(value).join('・');group.appendChild(option)});select.appendChild(group)})}
+function defaultJraDate(){const today=new Date(),local=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');return JRA_DATES.slice().sort().find(d=>d>=local)||local}
+function setFormDate(value){const isOfficial=JRA_DATES.includes(value);$('customDateToggle').checked=!isOfficial;$('customDate').hidden=isOfficial;$('customDate').disabled=isOfficial;$('customDate').required=!isOfficial;$('date').disabled=!isOfficial;$('date').required=isOfficial;if(isOfficial){$('date').value=value;$('customDate').value=''}else{$('date').value='';$('customDate').value=value||''}updateVenueOptions('',false)}
+function getFormDate(){return $('customDateToggle').checked?$('customDate').value:$('date').value}
+$('date').addEventListener('change',()=>updateVenueOptions());
+$('customDate').addEventListener('change',()=>updateVenueOptions());
+$('customDateToggle').addEventListener('change',()=>{const useCustom=$('customDateToggle').checked;const current=useCustom?$('date').value:$('customDate').value;$('date').disabled=useCustom;$('date').required=!useCustom;$('customDate').hidden=!useCustom;$('customDate').disabled=!useCustom;$('customDate').required=useCustom;if(useCustom){$('customDate').value=current||''}else{$('date').value=JRA_DATES.includes(current)?current:defaultJraDate();$('customDate').value=''}updateVenueOptions()});
+
+function resetForm(){editingId=null;$('recordForm').reset();setFormDate(defaultJraDate());$('payout').value='0';$('formTitle').textContent='収支を記録';$('saveBtn').textContent='＋ 記録を追加';$('editTag').classList.remove('show');$('cancelEdit').hidden=true}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;editingId=id;setFormDate(r.date);updateVenueOptions(r.venue,true);$('venue').value=r.venue;$('raceNo').value=r.raceNo||'';$('raceName').value=r.raceName||'';$('betType').value=r.type;$('stake').value=r.stake;$('payout').value=r.payout;$('ticket').value=r.ticket||'';$('formTitle').textContent='記録を編集';$('saveBtn').textContent='変更を保存';$('editTag').classList.add('show');$('cancelEdit').hidden=false;showMobileView('entry');$('entryPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+$('recordForm').addEventListener('submit',async e=>{e.preventDefault();const row={id:editingId||('r_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)),date:getFormDate(),venue:$('venue').value,raceNo:$('raceNo').value,raceName:$('raceName').value.trim(),type:$('betType').value,stake:Number($('stake').value),payout:Number($('payout').value),ticket:$('ticket').value.trim(),createdAt:new Date().toISOString()};if(!validRecord(row)){alert('購入日・競馬場・券種・金額を確認してください。');return}if(!$('customDateToggle').checked&&!getJraVenuesForDate(row.date).includes(row.venue)){alert('選択した開催日に実施される競馬場を選択してください。');return}const before=records.map(r=>({...r}));if(editingId){const i=records.findIndex(r=>r.id===editingId);if(i>=0){row.createdAt=records[i].createdAt||row.createdAt;records[i]=row}}else records.push(row);$('saveBtn').disabled=true;const ok=await persist();$('saveBtn').disabled=false;if(ok){resetForm();render();if(window.matchMedia('(max-width: 760px)').matches)showMobileView('history')}else{records=before;render()}});
+$('cancelEdit').addEventListener('click',resetForm);async function handleRecordAction(e){const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit)editRecord(edit.dataset.edit);if(del){const r=records.find(x=>x.id===del.dataset.delete);if(r&&confirm(`${r.date} ${r.venue} ${r.type} の記録を削除しますか？`)){const before=records.map(x=>({...x}));records=records.filter(x=>x.id!==r.id);const ok=await persist();if(!ok)records=before;if(editingId===r.id)resetForm();render()}}}$('recordsBody').addEventListener('click',handleRecordAction);$('recordCards').addEventListener('click',handleRecordAction);['search','filterType','filterVenue','filterMonth'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('clearFilters').addEventListener('click',()=>{$('search').value='';$('filterType').value='';$('filterVenue').value='';$('filterMonth').value='';render()});
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('shareLine').addEventListener('click',()=>{
+  if(location.protocol!=='https:'){
+    alert('LINEでURL共有するには、先にこのツールをHTTPSのWebサイトとして公開する必要があります。公開後はこのボタンからLINEへ共有できます。');
+    return;
+  }
+  const appUrl=location.href.split('#')[0];
+  const message='競馬収支ノートを共有します！\n馬券の賭け金・払い戻しを記録して、券種別や月別の回収率を確認できるスマホ用ツールです。\n'+appUrl;
+  location.href='https://line.me/R/share?text='+encodeURIComponent(message);
+});
+$('exportCsv').addEventListener('click',()=>{const head=['購入日','競馬場','レース番号','レース名','券種','賭け金','払い戻し','収支','買い目・メモ'];const lines=[head,...records.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,r.venue,r.raceNo||'',r.raceName||'',r.type,r.stake,r.payout,Number(r.payout)-Number(r.stake),r.ticket||''])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));download('競馬収支_'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8')});
+$('exportJson').addEventListener('click',()=>{const data={app:'競馬収支ノート',version:3,exportedAt:new Date().toISOString(),recordCount:records.length,records};const d=new Date(),stamp=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');download('競馬収支_backup_'+stamp+'.json',JSON.stringify(data,null,2),'application/json');markBackupExportStarted();alert('バックアップの保存操作を開始しました。スマホの「ファイル」などにJSONファイルが保存されたことを確認してください。')});
+$('importJson').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming)||!incoming.every(validRecord))throw new Error('形式');const merged=new Map(records.map(r=>[r.id,r]));incoming.forEach(r=>merged.set(r.id,r));const combined=[...merged.values()];if(!confirm(`バックアップ${incoming.length}件を現在の記録${records.length}件に統合します。
+同じIDの記録はバックアップ側で更新します。
+復元後は合計${combined.length}件になります。よろしいですか？`))return;const before=records.map(r=>({...r}));records=combined;if(await persist()){resetForm();render();alert('バックアップを統合して復元しました。')}else{records=before;render()}}catch(err){alert('バックアップファイルを読み込めませんでした。競馬収支ノートのJSONファイルを選択してください。')}finally{e.target.value=''}});
+function showMobileView(view){document.body.dataset.mobileView=view;document.querySelectorAll('.mobile-nav-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===view))}
+document.querySelectorAll('.mobile-nav-btn').forEach(btn=>btn.addEventListener('click',()=>showMobileView(btn.dataset.view)));
+populateScheduleDates();showMobileView('entry');renderBackupReminder();(async()=>{await load();resetForm();render();renderBackupReminder();await requestDurableStorage();if(records.length&&lastSavedAt===null)await persist(true)})();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
